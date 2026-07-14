@@ -1,0 +1,43 @@
+# Example llm_inference config. Copy this per setup (e.g. configs/fast.yml,
+# configs/thorough.yml) and pass it with:  python src/llm_inference.py --config configs/fast.yml
+#
+# Keys mirror the CLI long-flag names without the leading "--". Dashes or
+# underscores both work (think-end-marker == think_end_marker).
+#
+# Precedence for every setting: explicit CLI flag > env var > this file > built-in default.
+# So anything you pass on the command line still overrides what's here, and any
+# key you omit falls back to the default shown in the comment.
+
+# --- required (no default) ---
+prompt-template: prompts/prompt_v10.txt  # template file; must contain {{text}}
+csv-file: data/pathology_reports.csv               # input CSV; must have a "text" column
+server-url: http://localhost:8000        # comma-separated for multiple servers
+
+# --- output (optional) ---
+# output-csv: run.csv                    # default: auto-named from inputs + timestamp
+# outputs: outputs/                      # directory for output files
+# rows: 1-100,250                        # subset of rows (1-based); default: all
+# record-all-text: false                 # also dump full prompts + text token counts
+
+# --- model / sampling ---
+model-name:                              # default: first model from /v1/models
+max-new-tokens: 10000
+temperature: 1.0
+top-p: 0.95
+top-k: 64
+seed:                                    # default: unset
+think-end-marker: "<channel|>"
+
+# --- thinking ---
+enable-thinking: true
+# thinking-budget: 2048                  # default: unset
+
+# --- concurrency ---
+concurrency: 4                           # generation requests in flight per server
+num-processors: 4                        # threads parsing responses / running repeats
+request-timeout: 600                     # seconds
+
+# --- repeat-exclude (re-run rows the model excludes) ---
+# repeat-exclude: 3                      # number of repeats, or comma-separated template paths
+# repeat-exclude-flip-threshold: 1       # min "include" votes to flip exclude -> include
+# repeat-exclude-thinking: true          # default: same as enable-thinking

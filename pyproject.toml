@@ -1,0 +1,15 @@
+[project]
+name = "zeroshot-path-classifier"
+version = "0.1.0"
+description = "Zero-shot LLM classification of pathology reports for cancer reportability"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "argparse>=1.4.0",
+    "matplotlib>=3.11.0",
+    "orjson>=3.11.9",
+    "pandas>=3.0.3",
+    "pathlib>=1.0.1",
+    "pyyaml>=6.0.3",
+    "requests>=2.34.2",
+]

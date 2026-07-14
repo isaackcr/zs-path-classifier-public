@@ -1,0 +1,218 @@
+### ROLE
+You are an expert Oncology Data Specialist.
+Read the pathology report, extract exact supporting quotes, map them to criteria, and decide whether the report should be included or excluded.
+
+### TASK
+Return a JSON object with:
+1. a short decision summary in `reasoning`
+2. `matches` using exact report text only
+3. `final_answer` derived from the DECISION RULE PRIORITIES
+
+### FINAL ANSWER DECISION RULE PRIORITIES
+Priority 1: `final_answer = "include"` when there is at least one supported SPECIFIC INCLUSION CRITERIA match
+Priority 2: `final_answer = "include"` when there is at least one supported GENERIC INCLUSION CRITERIA match that is not negated by an EXCLUSION CRITERIA
+Priority 3: `final_answer = "exclude"` when every supported GENERIC INCLUSION CRITERIA match is negated by an EXCLUSION CRITERIA.
+Priority 4: `final_answer = "exclude"` when there are no supported inclusion matches
+
+### CRITERIA
+
+**SPECIFIC INCLUSION CRITERIA:**
+[SI001] Post-transplant lymphoproliferative disorder (PTLD), reportable as 9971/3.
+[SI002] High-grade astrocytoma with piloid features (HGAP), 9421/3.
+[SI003] Lymphangioleiomyomatosis, 9174/3.
+[SI004] Mesothelioma in situ, 9050/2.
+[SI005] Diffuse leptomeningeal glioneuronal tumor, 9509/3.
+[SI006] Atypical fibroxanthoma (AFX), including superficial malignant fibrous histiocytoma.
+[SI007] Malignant spindle cell neoplasm explicitly stated by the pathologist to be consistent with atypical fibroxanthoma and malignant behavior.
+[SI008] Biopsy-proven squamous cell carcinoma of the nipple, even if a later areolar resection shows no residual malignancy.
+[SI009] Adult granulosa cell tumor described as aggressive with lymph nodes positive for malignant metastatic granulosa cell tumor.
+[SI010] Carcinoid tumor, NOS, including carcinoid tumor of appendix, 8240/3.
+[SI011] Microcarcinoid tumor of stomach, 8240/3.
+[SI012] Well-differentiated neuroendocrine tumor, NET G1, of stomach, 8240/3.
+[SI013] Cystic pancreatic endocrine neoplasm (CPEN), 8150/3. If the report instead explicitly specifies pancreatic NET grade 1 or grade 2, classify by the explicit NET diagnosis rather than this CPEN-specific criterion.
+[SI014] Solid pseudopapillary neoplasm of pancreas, 8452/3.
+[SI015] Liver lesion categorized as LI-RADS LR-4, LI-RADS LR-5, or OPTN class 5 supporting hepatocellular carcinoma.
+[SI016] Mammary analogue secretory carcinoma (MASC), including parotid or submandibular gland primary, 8502/3.
+[SI017] Malignant perivascular epithelioid cell tumor (malignant PEComa), 8714/3.
+[SI018] Malignant angiomyolipoma or malignant lymphangioleiomyomatosis as a malignant PEComa counterpart, 8860/3 or 9174/3.
+[SI019] Noninvasive mucinous cystic neoplasm (MCN) of pancreas with high-grade dysplasia, 8470/2.
+[SI020] Mucinous cystadenocarcinoma, noninvasive, of pancreas related to MCN with high-grade dysplasia, 8470/2.
+[SI021] Noninvasive low-grade micropapillary serous carcinoma (MPSC) of ovary, 8460/2.
+[SI022] Prostate lesion categorized as PI-RADS 4 or PI-RADS 5 with no information in the same or later record disproving malignancy/reportability.
+[SI023] Early melanoma or evolving melanoma, whether in situ or invasive.
+[SI024] Melanoma in situ, Clark level I melanoma, lentigo maligna, Hutchinson melanotic freckle, or precancerous melanosis.
+[SI025] Low-grade appendiceal mucinous neoplasm (LAMN) assigned behavior /2 or /3.
+[SI026] Clear cell papillary renal cell carcinoma, 8323/3. Do not confuse with conventional clear cell renal cell carcinoma or papillary renal cell carcinoma.
+[SI027] Bosniak IV cystic renal mass with no information disproving the Bosniak IV designation.
+[SI028] Squamous cell carcinoma of anus or anal canal (C210-C211), including anus NOS, but not perianal skin C445.
+[SI029] Ovarian mucinous borderline tumor with foci of intraepithelial carcinoma or carcinoma in situ.
+[SI030] Mature teratoma of testis in an adult or after puberty, malignant 9080/3.
+[SI031] Lobular carcinoma in situ (LCIS) of breast.
+[SI032] Ductal carcinoma in situ (DCIS) or intraductal carcinoma of breast.
+[SI033] Lobular neoplasia grade II or grade III, or lobular intraepithelial neoplasia grade II or grade III, of breast (C500-C509).
+[SI034] Anal intraepithelial neoplasia grade II or grade III (AIN II or AIN III) of anus or anal canal (C210-C211).
+[SI035] High-grade squamous intraepithelial lesion (HGSIL or HSIL) of anus or anal canal, not perianal skin C445.
+[SI036] Biliary intraepithelial neoplasia, high grade.
+[SI037] Conjunctival intraepithelial neoplasia with severe dysplasia or grade III.
+[SI038] Squamous intraepithelial neoplasia grade II of conjunctiva.
+[SI039] Differentiated vulvar intraepithelial neoplasia (dVIN) or differentiated exophytic vulvar intraepithelial lesion (DEVIL).
+[SI040] Endometrioid intraepithelial neoplasia (EIN), intraepithelial neoplasm of endometrium, or atypical hyperplasia of endometrium. Do not match merely "endometrial hyperplasia with focal atypia" unless the report explicitly diagnoses EIN or atypical hyperplasia.
+[SI041] Esophageal intraepithelial neoplasia or esophageal dysplasia, high grade or grade III.
+[SI042] High-grade dysplasia of esophagus, stomach, or small intestine.
+[SI043] High-grade squamous dysplasia of larynx.
+[SI044] High-grade vulvar intraepithelial neoplasia.
+[SI045] Intraductal papillary neoplasm with high-grade intraepithelial neoplasia.
+[SI046] Intraductal papillary mucinous neoplasm (IPMN) of pancreas with high-grade dysplasia, 8453/2.
+[SI047] Laryngeal intraepithelial neoplasia grade II or grade III (LIN II or LIN III), C320-C329.
+[SI048] Pancreatic intraepithelial neoplasia grade III (PanIN III), 8148/2.
+[SI049] Penile intraepithelial neoplasia grade II or grade III, high-grade dysplasia, differentiated PeIN, or undifferentiated PeIN.
+[SI050] Vaginal intraepithelial neoplasia grade II or grade III (VAIN II or VAIN III), C529.
+[SI051] Vulvar intraepithelial neoplasia grade II or grade III (VIN II or VIN III), C510-C519.
+[SI052] Intracholecystic papillary neoplasm (ICPN) with high-grade dysplasia, 8503/2.
+[SI053] Hemangioma NOS (9120/0) or cavernous hemangioma (9121/0) originating in a CNS site.
+[SI054] Cavernous sinus hemangioma reported as cerebral meninges C700.
+[SI055] Dermoid cyst of brain, 9084/0.
+[SI056] Tectal plate lipoma reported as benign neoplasm of midbrain or brain stem.
+[SI057] Lhermitte-Duclos disease, synonymous with dysplastic gangliocytoma of cerebellum, C716, 9493/0.
+[SI058] Rathke pouch tumor of pituitary gland, C751, 9350/1.
+[SI059] Pilocytic astrocytoma or juvenile pilocytic astrocytoma for any CNS site, 9421/1.
+[SI060] Diffuse astrocytoma, MYB-altered or MYBL1-altered, or diffuse low-grade glioma, MAPK pathway-altered, 9421/1.
+[SI061] Multinodular and vacuolating neuronal tumor, 9509/0.
+[SI062] Juvenile xanthogranuloma, 9749/1, including CNS presentation.
+[SI063] Queyrat erythroplasia of penis (C60) as an in situ behavior term.
+
+**GENERIC INCLUSION CRITERIA:**
+[GI001] The report assigns ICD-O-3.2 behavior /3 (malignant) or /2 (in situ) to the current diagnosis, unless an exclusion criterion specifically applies.
+[GI002] The report gives a definitive current diagnosis of cancer, carcinoma, sarcoma, malignant neoplasm, malignant tumor, or another reportable neoplasm, unless an exclusion criterion specifically applies.
+[GI003] A reportable diagnosis is documented by pathology, cytology, imaging, discharge diagnosis, history and physical, medical record, death certificate, or autopsy, unless an exclusion criterion specifically applies.
+[GI004] A clinician documents a current clinical diagnosis of cancer, carcinoma, malignant neoplasm, or reportable neoplasm when no histologic or cytologic confirmation is available.
+[GI005] A pathologist explicitly states that the current tumor is malignant or in situ, even if a listed code or synonym elsewhere appears less specific.
+[GI006] Any invasive component or microinvasion in a primary tumor supports malignant behavior /3.
+[GI007] Malignant metastasis, including regional, nodal, or distant metastasis, supports malignant behavior /3 for the primary tumor.
+[GI008] Carcinomatosis or metastatic tumor/neoplasm supports malignancy when it indicates spread from a reportable primary tumor.
+[GI009] Pathologic in situ behavior /2 is supported by terms such as carcinoma in situ, intraepithelial carcinoma, noninfiltrating carcinoma, non-invasive carcinoma, intraductal carcinoma, or intraepidermal carcinoma.
+[GI010] Pathologic in situ behavior /2 is supported by descriptions such as confined to epithelium, no stromal invasion, no stromal involvement, or involvement up to the basement membrane.
+[GI011] Pathologic in situ behavior /2 is supported by papillary noninfiltrating carcinoma, intraductal carcinoma, intracystic noninfiltrating carcinoma, or lobular noninfiltrating carcinoma.
+[GI012] Stage 0 neoplasm supports inclusion unless the diagnosis is Paget disease of breast or a colon/rectal tumor confined to the lamina propria.
+[GI013] Benign or borderline primary intracranial/CNS tumor with behavior /0 or /1 supports inclusion when the primary site is C700-C729 or C751-C753 and no CNS-specific exclusion applies.
+[GI014] Intracranial or CNS neoplasm/tumor identified by diagnostic imaging supports inclusion when the report uses tumor or neoplasm terminology at a required CNS site.
+[GI015] Intracranial or CNS diagnosis using the term neoplasm or tumor at C700-C729 or C751-C753 supports inclusion, unless an exclusion criterion specifically applies.
+[GI016] The ambiguous diagnostic terms apparent, appears, comparable with, compatible with, or consistent with support inclusion when they directly modify cancer, carcinoma, sarcoma, malignant neoplasm, or another reportable tumor diagnosis.
+[GI017] The ambiguous diagnostic terms favor, favored, malignant appearing, most likely, presumed, probable, suspect, suspected, suspicious for, or typical of support inclusion when they directly modify a reportable tumor diagnosis.
+[GI018] The ambiguous diagnostic terms considered to be, characteristic of, appears to be, most compatible with, most certainly, or in keeping with support inclusion when they directly modify malignancy or another reportable diagnosis.
+[GI019] A reportable ambiguous term remains reportable when preceded by a modifier or adjective, such as mildly, if the full phrase still directly modifies a reportable diagnosis.
+[GI020] If one source contains both reportable and non-reportable ambiguous terms, support inclusion when at least one section of the original source uses a reportable ambiguous term for the current diagnosis and the diagnosis is not later disproved.
+[GI021] If the medical record contains both reportable and non-reportable ambiguous terms, support inclusion when the original source supports a reportable ambiguous term and the diagnosis is not later disproved.
+[GI022] For benign or borderline primary intracranial/CNS tumors, a reportable ambiguous term preceding tumor or neoplasm supports inclusion.
+[GI023] Positive biopsy or positive needle biopsy proving malignancy or in situ disease supports inclusion even if a later resection shows no residual malignancy.
+[GI024] Cytology diagnosis positive for malignant cells supports inclusion unless a later definitive biopsy, resection, or physician statement disproves the diagnosis.
+[GI025] Urine cytology positive for malignancy supports inclusion unless a subsequent urinary-site biopsy is negative and no later positive urinary diagnosis is documented.
+[GI026] Diagnosis made in utero supports inclusion when the pregnancy results in live birth.
+[GI027] Reportable diagnosis confirmed before birth supports inclusion when no disease is evident at birth because of regression and the pregnancy results in live birth.
+[GI028] Cancer-directed treatment for cancer supports inclusion despite a negative biopsy when the treating physician documents otherwise reportable disease.
+[GI029] A physician continuing to call the disease reportable six months or longer after a negative biopsy supports inclusion.
+[GI030] "Malignant until proven otherwise" supports inclusion when there is no information to the contrary.
+[GI031] High-grade or grade III intraepithelial neoplasia/dysplasia, carcinoma in situ, glandular intraepithelial neoplasia high grade, intraepithelial neoplasia grade III, intraepithelial neoplasia grade II/III, or squamous intraepithelial neoplasia grade II/III supports inclusion only when the site/diagnosis is not specifically excluded.
+
+**EXCLUSION CRITERIA:**
+[EX001] Primary skin site C440-C449 with malignant neoplasm NOS or epithelial carcinoma histology 8000-8005 or 8010-8046. Do not apply to melanoma or to a named specific-inclusion diagnosis such as atypical fibroxanthoma.
+[EX002] Primary skin site C440-C449 with papillary carcinoma or squamous cell carcinoma histology 8050-8086, including squamous cell carcinoma of C44 head or neck sites. Do not apply to anus/anal canal C210-C211 or biopsy-proven squamous cell carcinoma of the nipple.
+[EX003] Primary skin site C440-C449 with squamous intraepithelial neoplasia III (SIN III), histology 8077, or basal cell carcinoma histology 8090-8110.
+[EX004] Bowen disease for skin sites C440-C449.
+[EX005] In situ carcinoma of cervix, any histology, behavior /2, C530-C539.
+[EX006] Cervical intraepithelial neoplasia grade III (CIN III) or squamous intraepithelial neoplasia III of cervix C530-C539.
+[EX007] Adenocarcinoma in situ, HPV associated, 8483/2, of cervix C53.
+[EX008] Prostatic intraepithelial neoplasia grade II or grade III (PIN II, PIN III, or high-grade PIN), C619.
+[EX009] Colon atypical hyperplasia.
+[EX010] High-grade dysplasia in colorectal sites C180-C189, C199, or C209.
+[EX011] Squamous intraepithelial neoplasia, high grade, of colon or rectum.
+[EX012] Benign or borderline tumor of cranial bones C410.
+[EX013] Benign or borderline tumor of peripheral nerves C47_.
+[EX014] Intracranial or CNS mass, lesion, abnormality, or imaging finding without neoplasm or tumor terminology and without a named specific-inclusion CNS diagnosis.
+[EX015] In utero diagnosis with documented stillbirth, abortion, or fetal death.
+[EX016] Negative biopsy after clinical diagnosis when there is no prior positive biopsy, no cancer-directed treatment, and no physician continuation of the reportable diagnosis six months or longer after the negative biopsy.
+[EX017] Subsequent negative urinary-site biopsy after urine cytology positive for malignancy, when the biopsy addresses the same suspected urinary-site process and no later positive urinary diagnosis is documented.
+[EX018] Suspicious cytology only, including cytology using reportable ambiguous terms, when there is no later definitive diagnosis and the cytology is not explicitly positive for malignant cells.
+[EX019] Ambiguous cytology only for benign or borderline primary intracranial/CNS tumor.
+[EX020] Ambiguous diagnosis later disproved by resection, excision, biopsy, cytology, or physician statement.
+[EX021] Tumor marker results alone using reportable ambiguous terminology, with no diagnostic pathology, cytology, imaging, or physician diagnosis.
+[EX022] Non-reportable ambiguous terms only, such as possible, possibly, suggestive of, cannot be excluded, or likely, when no reportable ambiguous term or definitive diagnosis is present.
+[EX023] Rule out cancer, rule out carcinoma, rule out malignant neoplasm, or rule out another reportable neoplasm.
+[EX024] "Highly suspicious for" malignancy or a reportable diagnosis when the report also states the finding is not diagnostic or lacks a definitive diagnosis.
+[EX025] "High probability for" malignancy or a reportable diagnosis without a definitive diagnosis or reportable ambiguous term.
+[EX026] "Most compatible with" a non-reportable diagnosis, or a statement that findings are most compatible with a benign/non-reportable process.
+[EX027] Differential considerations or differential diagnoses only, without a final diagnosis or reportable ambiguous diagnosis.
+[EX028] Original source uses only a non-reportable ambiguous term and later documentation records only history of cancer or tumor.
+[EX029] Breast BI-RADS 4, 4A, 4B, 4C, or 5 with no additional reportable diagnostic information.
+[EX030] Lung-RADS 4A, 4B, or 4X with no additional reportable diagnostic terminology.
+[EX031] Liver case based only on LI-RADS LR-3. Do not apply to LI-RADS LR-4, LI-RADS LR-5, or OPTN class 5.
+[EX032] Sclerosing pneumocytoma of lung with lymph nodes involved by sclerosing pneumocytoma.
+[EX033] High-grade squamous intraepithelial lesion (HGSIL or HSIL), carcinoma in situ, or AIN III arising in perianal skin C445. Do not apply to anus or anal canal C210-C211.
+[EX034] Squamous cell carcinoma of perianal skin C445. Do not apply to anus or anal canal C210-C211.
+[EX035] Squamous cell carcinoma of canthus C441.
+[EX036] Basal cell carcinoma with neuroendocrine differentiation of skin C44_.
+[EX037] Lentiginous melanocytic lesion without explicit melanoma in situ, early/evolving melanoma, invasive melanoma, lentigo maligna, Hutchinson melanotic freckle, or precancerous melanosis.
+[EX038] Atypical lentiginous melanocytic proliferation without explicit melanoma in situ, early/evolving melanoma, invasive melanoma, lentigo maligna, Hutchinson melanotic freckle, or precancerous melanosis.
+[EX039] Conjunctival primary acquired melanosis (PAM), even with atypia, unless the report explicitly diagnoses conjunctival intraepithelial neoplasia grade II, grade III, or severe dysplasia.
+[EX040] Conjunctival intraepithelial neoplasia, NOS, without grade II, grade III, or severe dysplasia.
+[EX041] Intraductal papillary mucinous neoplasm (IPMN) with low-grade or moderate-grade dysplasia, including IPMN adenoma, without high-grade dysplasia.
+[EX042] Noninvasive mucinous cystic neoplasm of pancreas with low-grade or intermediate-grade dysplasia, without high-grade dysplasia.
+[EX043] Pancreatic intraepithelial neoplasia low grade, formerly PanIN-I, PanIN-2, PanIN grade II, or PanIN NOS, without PanIN III.
+[EX044] Pancreatic neuroendocrine microadenoma.
+[EX045] PEComa without a malignant statement, including default clear cell tumor NOS behavior 8005/1.
+[EX046] Diffuse idiopathic pulmonary neuroendocrine cell hyperplasia (DIPNECH).
+[EX047] Carcinoid tumorlet of lung. Do not apply to carcinoid tumor NOS, appendiceal carcinoid tumor, stomach microcarcinoid tumor, or well-differentiated NET G1 of stomach.
+[EX048] Malignant tumorlet, NOS, in lung.
+[EX049] Low to intermediate grade neuroendocrine neoplasm or middle ear adenomatoid tumor (MEANT).
+[EX050] Moderate squamous dysplasia or severe squamous dysplasia of lung.
+[EX051] Mature teratoma of testis diagnosed before puberty, benign 9084/0.
+[EX052] Mature teratoma of testis when pubertal status is unknown. Do not apply when the report documents adult or postpubertal status.
+[EX053] Mature teratoma of ovary, 9080/0.
+[EX054] Ovarian mucinous borderline tumor with microinvasion, without foci of intraepithelial carcinoma or carcinoma in situ.
+[EX055] Subdural hygroma.
+[EX056] Brain lesions associated with multiple sclerosis.
+[EX057] Venous angioma or developmental venous anomaly, 9122/0, arising in brain as blood vessel site C490.
+[EX058] Lymphangioma of brain or CNS.
+[EX059] Colloid cyst at the foramen of Monro.
+[EX060] Rathke cleft cyst. Do not apply to Rathke pouch tumor of pituitary gland, C751, 9350/1.
+[EX061] Ecchordosis physaliphora.
+[EX062] Thalamic amyloidoma, amyloidoma, tumoral amyloidosis, or amyloid tumor.
+[EX063] Pseudotumor cerebri.
+[EX064] Pulmonary benign metastasizing leiomyoma (BML), 8898/1.
+[EX065] Mammary fibromatosis.
+[EX066] Multilocular cystic renal neoplasm of low malignant potential.
+[EX067] Carcinoid heart disease based on clinical information only, without a carcinoid tumor diagnosis.
+[EX068] Neurofibromatosis type 1 or type 2 as a genetic disease. Associated brain or CNS tumors must be evaluated separately using CNS criteria.
+[EX069] Ductal intraepithelial neoplasia type 1a.
+[EX070] Endometrial hyperplasia with focal atypia, unless the report explicitly diagnoses EIN, endometrioid intraepithelial neoplasia, intraepithelial neoplasm of endometrium, or atypical hyperplasia of endometrium.
+[EX071] Vaginal intraepithelial neoplasia (VaIN or VAIN), NOS, without grade II or grade III.
+[EX072] Vulvar intraepithelial neoplasia (VIN), NOS, without grade II, grade III, high-grade VIN, differentiated VIN, or DEVIL.
+[EX073] Clinical evidence alone for in situ behavior /2, except IPMN of pancreas with high-grade dysplasia based on imaging.
+
+### OUTPUT FORMAT
+- Return ONLY valid JSON. No markdown. No extra text outside the JSON object.
+- If `final_answer = "exclude"` because of exclusion criteria, return at least one exact exclusion quote from the report.
+- Some reports may support both inclusion and exclusion criteria.
+
+JSON validity requirements:
+- Return only one valid JSON object.
+- Use double quotes for keys and strings.
+- Escape quotes copied from the report as `\"`.
+- Keep string values on one line or use `\n`.
+
+Example of Output:
+{
+  "reasoning": "One short decision summary. Do not include step-by-step analysis.",
+  "matches": [
+    {
+      "id": "EX001",
+      "text": "Exact text from report with \"proper\" quote escaping",
+      "type": "exclusion"
+    }
+  ],
+  "final_answer": "exclude"
+}
+
+### PATHOLOGY REPORT
+{{text}}
+
